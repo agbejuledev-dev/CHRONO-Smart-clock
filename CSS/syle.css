@@ -1,0 +1,668 @@
+ /* CSS VARIABLES — TIME-OF-DAY + THEME SYSTEM */
+:root {
+ /* Dawn palette (5–9) */
+     --dawn-bg: #1a0a2e;
+      --dawn-surface: #2d1b4e;
+      --dawn-accent: #ff6b9d;
+      --dawn-glow: #ff6b9d;
+      --dawn-text: #ffd6ec;
+      --dawn-sub: #c9a0c0;
+      --dawn-sky: linear-gradient(160deg, #1a0a2e 0%, #3d1c6e 40%, #8b4a8a 70%, #ff8c69 100%);
+
+      /* Day palette (9–17) */
+      --day-bg: #0d1117;
+      --day-surface: #161b22;
+      --day-accent: #00d4ff;
+      --day-glow: #00d4ff;
+      --day-text: #e0f7ff;
+      --day-sub: #7cc8d8;
+      --day-sky: linear-gradient(160deg, #0d1117 0%, #0a2540 50%, #0f4c75 100%);
+
+      /* Dusk palette (17–21) */
+      --dusk-bg: #1a0505;
+      --dusk-surface: #2e0d0d;
+      --dusk-accent: #ff7b00;
+      --dusk-glow: #ff7b00;
+      --dusk-text: #ffe8cc;
+      --dusk-sub: #c89060;
+      --dusk-sky: linear-gradient(160deg, #1a0505 0%, #4a1520 40%, #8b2500 65%, #ff5500 85%, #ff9900 100%);
+
+      /* Night palette (21–5) */
+      --night-bg: #000508;
+      --night-surface: #060d14;
+      --night-accent: #39ff14;
+      --night-glow: #39ff14;
+      --night-text: #b0ffcc;
+      --night-sub: #5aad70;
+      --night-sky: linear-gradient(160deg, #000508 0%, #020b14 50%, #030f1a 100%);
+
+      /* Active theme vars (set by JS) */
+      --bg: var(--day-bg);
+      --surface: var(--day-surface);
+      --accent: var(--day-accent);
+      --glow: var(--day-glow);
+      --text: var(--day-text);
+      --sub: var(--day-sub);
+      --sky: var(--day-sky);
+
+      /* Light mode overrides */
+      --light-bg: #f0f4f8;
+      --light-surface: #ffffff;
+      --light-accent: #0066cc;
+      --light-text: #1a2332;
+      --light-sub: #5a7a99;
+      --light-border: rgba(0, 102, 204, 0.2);
+    }
+
+    [data-theme="light"] {
+      --bg: var(--light-bg);
+      --surface: var(--light-surface);
+      --accent: var(--light-accent);
+      --glow: var(--light-accent);
+      --text: var(--light-text);
+      --sub: var(--light-sub);
+      --sky: linear-gradient(160deg, #c8d8e8 0%, #e8f0f8 100%);
+    }
+
+    /* BASE RESET & GLOBAL */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 1.2s ease, color 0.4s ease;
+      position: relative;
+    }
+
+    /* Sky background layer */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      background: var(--sky);
+      opacity: 0.85;
+      z-index: 0;
+      transition: background 2s ease, opacity 1.2s ease;
+    }
+
+    /* Scanline overlay for retro feel */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.06) 2px,
+        rgba(0,0,0,0.06) 4px
+      );
+      pointer-events: none;
+    }
+
+    [data-theme="light"] .scanlines { opacity: 0.3; }
+
+    /* Stars for night (rendered via canvas) */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 2s ease;
+      pointer-events: none;
+    }
+
+    /* MAIN CONTAINER */
+    .app {
+      position: relative;
+      z-index: 10;
+      width: min(92vw, 700px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* HEADER BAR */
+    .header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 32px;
+    }
+
+    [data-theme="light"] .header { border-bottom-color: rgba(0,0,0,0.1); }
+
+    .brand {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.4em;
+      color: var(--accent);
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--sub);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    [data-theme="light"] .icon-btn {
+      background: rgba(0,0,0,0.04);
+      border-color: rgba(0,0,0,0.12);
+      color: var(--sub);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb, 0,212,255), 0.3);
+    }
+
+    .icon-btn.active {
+      background: rgba(255,255,255,0.08);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Tooltip */
+    .icon-btn::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.65rem;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.1);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .icon-btn:hover::after { opacity: 1; }
+
+    /* TIME OF DAY BADGE */
+    .tod-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 1s ease;
+    }
+
+    [data-theme="light"] .tod-badge {
+      background: rgba(0,0,0,0.04);
+      border-color: rgba(0,0,0,0.1);
+    }
+
+    .tod-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* MAIN CLOCK DISPLAY */
+    .clock-wrap {
+      position: relative;
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 36px 24px 28px;
+      text-align: center;
+      overflow: hidden;
+      transition: background 0.4s ease, border-color 0.4s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    [data-theme="light"] .clock-wrap {
+      background: rgba(255,255,255,0.7);
+      border-color: rgba(0,102,204,0.12);
+      box-shadow: 0 8px 32px rgba(0,102,204,0.08);
+    }
+
+    /* Glow line at top */
+    .clock-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.6;
+    }
+
+    /* Corner decorations */
+    .clock-wrap::after {
+      content: '';
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 20px; height: 20px;
+      border-top: 1px solid var(--accent);
+      border-right: 1px solid var(--accent);
+      opacity: 0.3;
+      border-radius: 0 4px 0 0;
+    }
+
+    .clock-corner-bl {
+      position: absolute;
+      bottom: 12px; left: 12px;
+      width: 20px; height: 20px;
+      border-bottom: 1px solid var(--accent);
+      border-left: 1px solid var(--accent);
+      opacity: 0.3;
+      border-radius: 0 0 0 4px;
+    }
+
+    .time-display {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(3.5rem, 14vw, 7.5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1;
+      text-shadow: 0 0 40px rgba(0,0,0,0.3);
+      transition: color 1s ease;
+      position: relative;
+    }
+
+    /* Glow effect on time */
+    .time-display .glow-layer {
+      position: absolute;
+      inset: 0;
+      color: var(--accent);
+      opacity: 0;
+      filter: blur(8px);
+      transition: opacity 0.5s ease, color 1s ease;
+      pointer-events: none;
+    }
+
+    body:not([data-theme="light"]) .time-display .glow-layer { opacity: 0.35; }
+
+    .time-seconds {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(1rem, 4vw, 1.8rem);
+      color: var(--accent);
+      vertical-align: super;
+      font-weight: 400;
+      margin-left: 4px;
+      transition: color 1s ease;
+    }
+
+    .ampm {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.8rem, 3vw, 1.2rem);
+      color: var(--sub);
+      letter-spacing: 0.1em;
+      margin-left: 8px;
+      font-weight: 400;
+    }
+
+    /*  DATE STRIP */
+    .date-strip {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .date-main {
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      font-weight: 300;
+      color: var(--sub);
+      letter-spacing: 0.05em;
+    }
+
+    .date-sep {
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+
+    /* Week progress bar */
+    .week-bar {
+      width: 100%;
+      margin-top: 20px;
+      padding: 0 4px;
+    }
+
+    .week-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--sub);
+      opacity: 0.6;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .week-track {
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    [data-theme="light"] .week-track { background: rgba(0,0,0,0.08); }
+
+    .week-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 1s ease, background 1s ease;
+      box-shadow: 0 0 6px var(--glow);
+    }
+
+    /* TIMEZONE PANEL*/
+    .tz-panel {
+      width: 100%;
+      margin-top: 16px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 16px;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    [data-theme="light"] .tz-panel {
+      background: rgba(255,255,255,0.6);
+      border-color: rgba(0,102,204,0.1);
+    }
+
+    .tz-header {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--sub);
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+
+    .tz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+    }
+
+    .tz-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-theme="light"] .tz-item {
+      background: rgba(0,0,0,0.02);
+      border-color: rgba(0,102,204,0.1);
+    }
+
+    .tz-item.active {
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.06);
+    }
+
+    [data-theme="light"] .tz-item.active {
+      background: rgba(0,102,204,0.06);
+    }
+
+    .tz-item:hover { border-color: var(--accent); opacity: 0.9; }
+
+    .tz-item::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .tz-item.active::before, .tz-item:hover::before { opacity: 0.5; }
+
+    .tz-city {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tz-flag { font-size: 0.9rem; }
+
+    .tz-time {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+      transition: color 1s ease;
+    }
+
+    .tz-offset {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--sub);
+      opacity: 0.6;
+      margin-top: 2px;
+    }
+
+    /* BOTTOM STATUS BAR */
+    .status-bar {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--sub);
+      opacity: 0.6;
+      letter-spacing: 0.05em;
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.8;
+    }
+
+    /*  CHIME NOTIFICATION TOAST */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* KEYBOARD HINT */
+    .kbd-hint {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .kbd-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--sub);
+      opacity: 0.4;
+    }
+
+    .kbd {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.55rem;
+    }
+
+    [data-theme="light"] .kbd {
+      background: rgba(0,0,0,0.05);
+      border-color: rgba(0,0,0,0.15);
+    }
+
+    /* CHIME RIPPLE ANIMATION */
+    .chime-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .chime-ring.animate {
+      animation: chime-expand 1.5s ease-out forwards;
+    }
+
+    @keyframes chime-expand {
+      0% { width: 100px; height: 100px; opacity: 0.8; }
+      100% { width: 500px; height: 500px; opacity: 0; }
+    }
+
+    /* THEME TRANSITION FLASH */
+    .theme-flash {
+      position: fixed;
+      inset: 0;
+      background: var(--accent);
+      opacity: 0;
+      z-index: 200;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .theme-flash.flash { opacity: 0.06; }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+      .tz-grid { grid-template-columns: 1fr 1fr; }
+      .kbd-hint { display: none; }
+    }
+
+    /*  ANIMATIONS*/
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app > * {
+      animation: fade-up 0.6s ease both;
+    }
+
+    .header { animation-delay: 0.05s; }
+    .tod-badge { animation-delay: 0.1s; }
+    .clock-wrap { animation-delay: 0.15s; }
+    .tz-panel { animation-delay: 0.2s; }
+    .status-bar { animation-delay: 0.25s; }
+    .kbd-hint { animation-delay: 0.3s; }
+
+    /* Tick animation on seconds */
+    .tick-pop {
+      animation: tick 0.08s ease both;
+    }
+
+    @keyframes tick {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.01); }
+      100% { transform: scale(1); }
+    }

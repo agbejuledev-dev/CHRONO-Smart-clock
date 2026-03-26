@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONO - Smart Clock Utility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="CSS/syle.css"/>
+</head>
+<body>
+  <!-- Sky bg -->
+  <div class="sky-layer" id="skyLayer"></div>
+  <div class="scanlines"></div>
+  <canvas id="starfield"></canvas>
+
+  <!-- Theme flash -->
+  <div class="theme-flash" id="themeFlash"></div>
+
+  <!-- Chime ring -->
+  <div class="chime-ring" id="chimeRing"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">🔔 <span id="toastMsg">Hourly chime</span></div>
+
+  <!-- Main App -->
+  <main class="app" role="main">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">⬡ Chrono</div>
+      <div class="header-controls">
+        <button class="icon-btn" id="chimeBtn" data-tip="Toggle hourly chime (C)" aria-label="Toggle chime" title="Toggle chime">🔔</button>
+        <button class="icon-btn" id="themeBtn" data-tip="Toggle light/dark (T)" aria-label="Toggle theme" title="Toggle theme">🌗</button>
+      </div>
+    </header>
+
+    <!-- TOD Badge -->
+    <div class="tod-badge" id="todBadge">
+      <span class="tod-dot"></span>
+      <span id="todText">Loading...</span>
+    </div>
+
+    <!-- Clock Card -->
+    <div class="clock-wrap" role="timer" aria-live="polite" aria-label="Current time">
+      <div class="clock-corner-bl"></div>
+      <div class="time-display" id="timeDisplay">
+        <span class="glow-layer" id="glowLayer" aria-hidden="true"></span>
+        <span id="timeHour">00</span><span id="timeColon" style="opacity:1">:</span><span id="timeMin">00</span><span class="time-seconds" id="timeSec">00</span><span class="ampm" id="timeAmpm">AM</span>
+      </div>
+      <div class="date-strip">
+        <span class="date-main" id="dayName">Wednesday</span>
+        <span class="date-sep"></span>
+        <span class="date-main" id="fullDate">January 1, 2025</span>
+        <span class="date-sep"></span>
+        <span class="date-main" id="dayOfYear">Day 1 of 365</span>
+      </div>
+      <div class="week-bar">
+        <div class="week-label">
+          <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+        </div>
+        <div class="week-track">
+          <div class="week-fill" id="weekFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timezone Panel -->
+    <div class="tz-panel">
+      <div class="tz-header"> World Clocks</div>
+      <div class="tz-grid" id="tzGrid"></div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot"></span>
+        <span id="statusLeft">LIVE</span>
+      </div>
+      <div class="status-item" id="statusMid">SYS THEME</div>
+      <div class="status-item">
+        <span id="statusRight">UTC+00:00</span>
+      </div>
+    </div>
+
+    <!-- Keyboard hints -->
+    <div class="kbd-hint" aria-hidden="true">
+      <div class="kbd-item"><span class="kbd">T</span> THEME</div>
+      <div class="kbd-item"><span class="kbd">C</span> CHIME</div>
+      <div class="kbd-item"><span class="kbd">1–6</span> TIMEZONE</div>
+    </div>
+  </main>
+
+  <script src="JS/script.js"></script>
+</body>
+</html>
